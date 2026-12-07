@@ -4,18 +4,18 @@
 // - en vivo: el profesor inicia la partida, todos juegan a la vez en su celular con el mismo cronómetro
 //   y la pantalla muestra el ranking en vivo (por participante o, si hay grupos, por grupo)
 // ============================================================
-import { JUEGOS } from '../juegos/contenido.js?v=202610242346';
-import { contenidoSala } from '../juegos/sala.js?v=202610242346';
-import { relojBarra, alFinalizarPartida } from '../juegos/util.js?v=202610242346';
+import { JUEGOS } from '../juegos/contenido.js?v=202612061958';
+import { contenidoSala } from '../juegos/sala.js?v=202612061958';
+import { relojBarra, alFinalizarPartida } from '../juegos/util.js?v=202612061958';
 import { ahoraServidor } from './ruleta.js';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const esUrl = (u) => typeof u === 'string' && /^https:\/\/[^\s"'()<>\\]+$/.test(u);
 const cara = (x) => esUrl(x?.foto_url) ? `<img src="${esc(x.foto_url)}" alt="">` : esc(x?.avatar || x?.emoji || '🙂');
 export const CARGAR = {
-  ahorcado: () => import('../juegos/ahorcado.js?v=202610242346'), sopa: () => import('../juegos/sopa.js?v=202610242346'), memoria: () => import('../juegos/memoria.js?v=202610242346'),
-  ordena: () => import('../juegos/ordena.js?v=202610242346'), quiz: () => import('../juegos/quiz.js?v=202610242346'), trivia: () => import('../juegos/quiz.js?v=202610242346'),
-  relampago: () => import('../juegos/quiz.js?v=202610242346'), frase: () => import('../juegos/frase.js?v=202610242346'), rompecabezas: () => import('../juegos/rompecabezas.js?v=202610242346')
+  ahorcado: () => import('../juegos/ahorcado.js?v=202612061958'), sopa: () => import('../juegos/sopa.js?v=202612061958'), memoria: () => import('../juegos/memoria.js?v=202612061958'),
+  ordena: () => import('../juegos/ordena.js?v=202612061958'), quiz: () => import('../juegos/quiz.js?v=202612061958'), trivia: () => import('../juegos/quiz.js?v=202612061958'),
+  relampago: () => import('../juegos/quiz.js?v=202612061958'), frase: () => import('../juegos/frase.js?v=202612061958'), rompecabezas: () => import('../juegos/rompecabezas.js?v=202612061958')
 };
 export const UNIDAD = { memoria: 'parejas', frase: 'frases', rompecabezas: 'piezas', trivia: 'preguntas', relampago: 'preguntas' };
 // (la Trivia de los profesores es de cualquier tema, no solo bíblica)

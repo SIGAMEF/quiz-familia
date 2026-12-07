@@ -2,7 +2,7 @@
 // Ordena la frase: toca las palabras en el orden correcto.
 // En una sala por turnos, cada frase la arma un jugador distinto.
 // ============================================================
-import { $, $$, esc, barajar, sinTildes, sonar, confeti, pantallaFinal, figura, mezclador, hudJugadores, turnos, decir } from './util.js?v=202610242346';
+import { $, $$, esc, barajar, sinTildes, sonar, confeti, pantallaFinal, figura, mezclador, hudJugadores, turnos, decir } from './util.js?v=202612061958';
 
 const COLORES = ['#14A3B8', '#F5B700', '#8E5BE8', '#F28C0F', '#4CAF2E', '#EC4C93', '#2F80ED'];
 const limpia = (t) => sinTildes(t).replace(/[^A-ZÑ0-9]/g, '');

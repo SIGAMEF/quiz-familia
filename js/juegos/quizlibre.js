@@ -2,7 +2,7 @@
 // Quiz público de un profesor: todos los tipos de pregunta, corregido en el servidor
 // En una sala por turnos, cada pregunta la responde un jugador distinto.
 // ============================================================
-import { $, $$, esc, barajar, pantallaFinal, mezclador, hudJugadores, turnos, decir } from './util.js?v=202610242346';
+import { $, $$, esc, barajar, pantallaFinal, mezclador, hudJugadores, turnos, decir } from './util.js?v=202612061958';
 
 export async function iniciar(cont, { set, jugadores, opciones, alMenu, alRepetir, red = null }) {
   const T = turnos(red);

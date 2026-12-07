@@ -2,7 +2,7 @@
 // Quiz relámpago: 15 segundos por pregunta (o el tiempo elegido); cada respuesta correcta vale 1 punto.
 // En una sala por turnos, cada pregunta la responde un jugador distinto.
 // ============================================================
-import { $, $$, esc, barajar, sonar, pantallaFinal, mezclador, hudJugadores, turnos, decir } from './util.js?v=202610242346';
+import { $, $$, esc, barajar, sonar, pantallaFinal, mezclador, hudJugadores, turnos, decir } from './util.js?v=202612061958';
 
 const COLORES = ['rojo', 'azul', 'amarillo', 'verde'];
 const FORMAS = ['▲', '◆', '●', '■'];

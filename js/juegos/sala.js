@@ -6,14 +6,14 @@
 //  · carrera — cada uno juega su propia partida a la vez, con ranking en vivo.
 // Mismo cronómetro y podio al final en los dos.
 // ============================================================
-import { $, $$, esc, figura, sonar, confeti, relojBarra, alFinalizarPartida, prefs, selectorEmoji, silenciar, COLORES_SALA, pararRelojTurno, fondo, decir, olvidarTurno, ordenarPorPuntos, fmtTiempo } from './util.js?v=202610242346';
-import { sopaDe } from './sopa.js?v=202610242346';
+import { $, $$, esc, figura, sonar, confeti, relojBarra, alFinalizarPartida, prefs, selectorEmoji, silenciar, COLORES_SALA, pararRelojTurno, fondo, decir, olvidarTurno, ordenarPorPuntos, fmtTiempo } from './util.js?v=202612061958';
+import { sopaDe } from './sopa.js?v=202612061958';
 import { enPausa } from '../reposo.js';
 
 const CARGADORES = {
-  ahorcado: () => import('./ahorcado.js?v=202610242346'), sopa: () => import('./sopa.js?v=202610242346'), memoria: () => import('./memoria.js?v=202610242346'),
-  ordena: () => import('./ordena.js?v=202610242346'), quiz: () => import('./quiz.js?v=202610242346'), trivia: () => import('./quiz.js?v=202610242346'), relampago: () => import('./quiz.js?v=202610242346'),
-  frase: () => import('./frase.js?v=202610242346'), rompecabezas: () => import('./rompecabezas.js?v=202610242346'), quizpublico: () => import('./quizlibre.js?v=202610242346')
+  ahorcado: () => import('./ahorcado.js?v=202612061958'), sopa: () => import('./sopa.js?v=202612061958'), memoria: () => import('./memoria.js?v=202612061958'),
+  ordena: () => import('./ordena.js?v=202612061958'), quiz: () => import('./quiz.js?v=202612061958'), trivia: () => import('./quiz.js?v=202612061958'), relampago: () => import('./quiz.js?v=202612061958'),
+  frase: () => import('./frase.js?v=202612061958'), rompecabezas: () => import('./rompecabezas.js?v=202612061958'), quizpublico: () => import('./quizlibre.js?v=202612061958')
 };
 const avatarDe = (a) => /^(https?:|data:)/.test(a || '') ? `<img src="${esc(a)}" alt="">` : esc(a || '🙂');
 const guardarSesion = (sala, datos) => { try { sessionStorage.setItem('sala_' + sala, JSON.stringify(datos)); } catch { /* sin almacenamiento */ } };

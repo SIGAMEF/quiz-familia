@@ -1,17 +1,18 @@
 // ============================================================
 // juegos.html?j=<juego>&s=<set>  — prepara y lanza un juego libre
 // ============================================================
-import { $, $$, esc, paisaje, formJugadores, sonar, alternarSonido, sonidoActivo, prefs, alFinalizarPartida, relojBarra, pantallaFinal, selectorEmoji, pararRelojTurno, fondo } from './util.js?v=202610242346';
-import { contenidoSala, abrirSala, unirseSala } from './sala.js?v=202610242346';
-import { imprimir, puedeImprimir } from './imprimir.js?v=202610242346';
-import { sopaDe } from './sopa.js?v=202610242346';
-import { imagenPuzzle } from './imagenes.js?v=202610242346';
-import { JUEGOS, setsPara, buscarSet, conImagenes } from './contenido.js?v=202610242346';
+import { $, $$, esc, paisaje, formJugadores, sonar, alternarSonido, sonidoActivo, prefs, alFinalizarPartida, relojBarra, pantallaFinal, selectorEmoji, pararRelojTurno, fondo } from './util.js?v=202612061958';
+import { contenidoSala, abrirSala, unirseSala } from './sala.js?v=202612061958';
+import { imprimir, puedeImprimir } from './imprimir.js?v=202612061958';
+import { sopaDe } from './sopa.js?v=202612061958';
+import { imagenPuzzle } from './imagenes.js?v=202612061958';
+import { JUEGOS, setsPara, buscarSet, conImagenes } from './contenido.js?v=202612061958';
+import { compartirPantalla, verPantalla } from './espejo.js?v=202612061958';
 
 const MODULOS = {
-  ahorcado: () => import('./ahorcado.js?v=202610242346'), sopa: () => import('./sopa.js?v=202610242346'), memoria: () => import('./memoria.js?v=202610242346'),
-  ordena: () => import('./ordena.js?v=202610242346'), quiz: () => import('./quiz.js?v=202610242346'), trivia: () => import('./quiz.js?v=202610242346'), relampago: () => import('./quiz.js?v=202610242346'),
-  frase: () => import('./frase.js?v=202610242346'), rompecabezas: () => import('./rompecabezas.js?v=202610242346'), quizpublico: () => import('./quizlibre.js?v=202610242346')
+  ahorcado: () => import('./ahorcado.js?v=202612061958'), sopa: () => import('./sopa.js?v=202612061958'), memoria: () => import('./memoria.js?v=202612061958'),
+  ordena: () => import('./ordena.js?v=202612061958'), quiz: () => import('./quiz.js?v=202612061958'), trivia: () => import('./quiz.js?v=202612061958'), relampago: () => import('./quiz.js?v=202612061958'),
+  frase: () => import('./frase.js?v=202612061958'), rompecabezas: () => import('./rompecabezas.js?v=202612061958'), quizpublico: () => import('./quizlibre.js?v=202612061958')
 };
 // Opciones de cada juego
 const OPCIONES = {
@@ -70,6 +71,7 @@ const params = new URLSearchParams(location.search);
 const [hJ, hS] = location.hash.slice(1).split('.');
 if (!params.get('j') && hJ) { params.set('j', hJ); if (hS) params.set('s', hS); }
 const ID_JUEGO = params.get('g'), ID_PUB = params.get('jp'), ID_QUIZ = params.get('q'), PIN_SALA = params.get('sala');
+const VER = (params.get('ver') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);   // 📺 celular que solo mira
 const REMOTO = !!(ID_JUEGO || ID_PUB || ID_QUIZ);
 const barra = $('#barraTiempo');
 const cont = $('#juego');
@@ -112,6 +114,11 @@ function encabezado() {
 }
 
 async function arrancar() {
+  if (VER) {
+    $('#nombreJuego').textContent = '📺 Mirando el juego';
+    document.title = '📺 Mirando el juego · Quiz Familia Marroquín';
+    return verPantalla(VER, { cont, barra, nombre: $('#nombreJuego'), volverA: INICIO + '#juegos' });
+  }
   if (PIN_SALA) {
     $('#nombreJuego').textContent = '🌐 Sala en línea';
     return unirseSala({ rpc, canal, cont, barra, volverA: INICIO }, PIN_SALA);
@@ -354,6 +361,80 @@ function botonTema(s, setId) {
   return `<button type="button" role="radio" class="tema" data-s="${s.id}" aria-checked="${s.id === setId}">
     <span class="tema-ico" aria-hidden="true">${s.ico}</span><span><b>${esc(s.titulo)}</b><small>${esc(s.categoria || '')}</small></span></button>`;
 }
+
+// ---------- ⛶ Pantalla completa y juego en grande ----------
+const bGrande = $('#bGrande');
+const pintarGrande = () => {
+  const si = document.body.classList.contains('grande');
+  bGrande.setAttribute('aria-pressed', String(si));
+  bGrande.title = si ? 'Salir de la pantalla completa (F)' : 'Pantalla completa y juego en grande (F)';
+};
+function alternarGrande(forzar) {
+  const si = forzar ?? !document.body.classList.contains('grande');
+  document.body.classList.toggle('grande', si);
+  if (si && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  if (!si && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  prefs.guardar('grande', si);
+  pintarGrande();
+}
+bGrande.onclick = () => alternarGrande();
+// al salir con Esc del modo pantalla completa, el juego vuelve a su tamaño normal
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('grande')) { document.body.classList.remove('grande'); prefs.guardar('grande', false); pintarGrande(); } });
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches?.('input, textarea')
+      && !cont.querySelector('.teclado, .ordena-letras, .frase-fichas')) alternarGrande();   // en los juegos con letras, la F es una jugada
+});
+pintarGrande();
+
+// ---------- 📺 Ver en celulares (solo mirar) ----------
+const bVer = $('#bVer'), bVerN = $('#bVerN');
+let espejo = null;
+bVer.hidden = !!VER || PREVIA;
+async function abrirVerEnCelulares() {
+  try { if (!espejo) espejo = await compartirPantalla({ cont, barra, nombre: $('#nombreJuego') }); }
+  catch (e) { alert('No se pudo compartir la pantalla: ' + (e.message || e)); return; }
+  document.querySelector('.ver-modal')?.remove();
+  const ov = document.createElement('div');
+  ov.className = 'ver-modal';
+  ov.innerHTML = `<div class="ver-caja" role="dialog" aria-label="Ver en celulares">
+      <h2>📺 Ver en celulares</h2>
+      <p class="ver-sub">Escaneen el QR para <b>mirar el juego en su celular</b>. Solo miran: el juego se sigue jugando en esta pantalla.</p>
+      <div class="ver-qr" data-qr></div>
+      <div class="ver-codigo">${esc(espejo.codigo)}</div>
+      <p class="ver-gente" data-gente>👀 Esperando que alguien escanee…</p>
+      <div class="ver-botones">
+        <button class="b3 azul chico" data-copiar>🔗 Copiar enlace</button>
+        <a class="b3 verde chico" data-wa target="_blank" rel="noopener">💬 WhatsApp</a>
+        <button class="b3 rosa chico" data-parar>⏹ Dejar de compartir</button>
+      </div>
+      <button class="b3 amarillo" data-ok>¡Listo, a jugar!</button>
+    </div>`;
+  document.body.appendChild(ov);
+  const qr = ov.querySelector('[data-qr]');
+  const lado = Math.round(Math.min(innerWidth * .6, innerHeight * .42, 320));
+  if (window.QRCode) new window.QRCode(qr, { text: espejo.url, width: lado, height: lado, correctLevel: window.QRCode.CorrectLevel.M });
+  else qr.textContent = espejo.url;
+  ov.querySelector('[data-wa]').href = 'https://wa.me/?text=' + encodeURIComponent('📺 Mira el juego en vivo: ' + espejo.url);
+  ov.querySelector('[data-copiar]').onclick = async () => {
+    try { await navigator.clipboard.writeText(espejo.url); ov.querySelector('[data-copiar]').textContent = '✅ Copiado'; } catch { prompt('Copia este enlace:', espejo.url); }
+  };
+  const cerrarModal = () => ov.remove();
+  ov.querySelector('[data-ok]').onclick = cerrarModal;
+  ov.onclick = (e) => { if (e.target === ov) cerrarModal(); };
+  ov.querySelector('[data-parar]').onclick = () => {
+    espejo.cerrar(); espejo = null;
+    bVer.classList.remove('activo'); bVerN.hidden = true;
+    cerrarModal();
+  };
+  bVer.classList.add('activo');
+  espejo.alCambiarGente((n) => {
+    bVerN.hidden = !n; bVerN.textContent = n;
+    const g = document.querySelector('.ver-modal [data-gente]');
+    if (g) g.textContent = n ? `👀 ${n} ${n === 1 ? 'celular está mirando' : 'celulares están mirando'}` : '👀 Esperando que alguien escanee…';
+  });
+}
+bVer.onclick = abrirVerEnCelulares;
+addEventListener('pagehide', () => espejo?.cerrar());
 
 arrancar();
 $('#bVolver').onclick = () => {

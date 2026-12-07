@@ -2,7 +2,7 @@
 // Ordena la palabra: toca las letras en orden. Más puntos si no usas ayuda.
 // En una sala por turnos, cada palabra la arma un jugador distinto.
 // ============================================================
-import { $, $$, esc, barajar, base, sonar, confeti, pantallaFinal, figura, mezclador, hudJugadores, turnos, decir } from './util.js?v=202610242346';
+import { $, $$, esc, barajar, base, sonar, confeti, pantallaFinal, figura, mezclador, hudJugadores, turnos, decir } from './util.js?v=202612061958';
 
 export function iniciar(cont, { set, jugadores, opciones, alMenu, alRepetir, red = null }) {
   const T = turnos(red);

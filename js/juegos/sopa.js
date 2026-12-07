@@ -2,7 +2,7 @@
 // Sopa de letras: arrastra (o toca la primera y la última letra) para marcar una palabra.
 // Cada palabra encontrada vale 1 punto. En una sala por turnos, si la encuentras sigues; si fallas, pasa el turno.
 // ============================================================
-import { $, $$, esc, barajar, sinTildes, sonar, fmtTiempo, pantallaFinal, figura, hudJugadores, turnos, decir } from './util.js?v=202610242346';
+import { $, $$, esc, barajar, sinTildes, sonar, fmtTiempo, pantallaFinal, figura, hudJugadores, turnos, decir } from './util.js?v=202612061958';
 
 const NIVELES = {
   facil:   { lado: 10, n: 6,  dirs: ['horizontal', 'vertical'] },

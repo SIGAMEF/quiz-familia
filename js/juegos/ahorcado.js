@@ -7,7 +7,7 @@
 // Tiempo por turno (opcional): si se acaba, le toca al siguiente (jugando solo, el cangurito pierde energía).
 // En una sala por turnos juegan todos en la misma partida, cada uno desde su dispositivo.
 // ============================================================
-import { $, $$, esc, barajar, base, sonar, confeti, canguro, horca, hudJugadores, pantallaFinal, figura, mezclador, turnos, decir } from './util.js?v=202610242346';
+import { $, $$, esc, barajar, base, sonar, confeti, canguro, horca, hudJugadores, pantallaFinal, figura, mezclador, turnos, decir } from './util.js?v=202612061958';
 
 const VIDAS = 6;
 let teclaActiva = null;   // un solo oyente del teclado físico aunque se juegue varias veces

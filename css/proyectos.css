@@ -207,7 +207,12 @@ body.editor-proyectos { overflow: hidden; background: #EEEAF8; }
 .zb-barra { height: calc(4 * var(--u)); background: #F1EEFB; border-radius: calc(2 * var(--u)); overflow: hidden; }
 .zb-barra i { display: block; height: 100%; border-radius: calc(2 * var(--u)); transition: width .4s ease; }
 .zb-n { text-align: right; font-family: 'Baloo 2', sans-serif; font-size: calc(3.2 * var(--u)); }
-.zn { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(17 * var(--u)), 1fr)); gap: calc(1.6 * var(--u)); align-content: start; overflow: hidden; flex: 1; min-height: 0; }
+.zn { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(17 * var(--u)), 1fr)); gap: calc(1.6 * var(--u)); align-content: start; overflow: hidden; flex: 1; min-height: 0; position: relative; }
+.zn-nota[hidden] { display: none; }
+/* páginas de tarjetas: ◀ Página 1 de 3 ▶ */
+.zn-pags { display: flex; align-items: center; justify-content: center; gap: calc(1.4 * var(--u)); font-size: calc(2 * var(--u)); font-weight: 800; color: var(--muted); }
+.zn-pags button { width: calc(5 * var(--u)); height: calc(5 * var(--u)); border-radius: 50%; border: none; background: var(--primary, #7C6FF0); color: #fff; font-size: calc(2 * var(--u)); cursor: pointer; box-shadow: 0 calc(.3 * var(--u)) 0 rgba(0,0,0,.15); }
+.zn-pags button:hover { filter: brightness(1.1); }
 .zn-nota { background: #FFF59D; padding: calc(1.4 * var(--u)) calc(1.6 * var(--u)); border-radius: calc(.8 * var(--u)); font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: calc(2.1 * var(--u)); line-height: 1.2; transform: rotate(var(--r)); box-shadow: calc(.3 * var(--u)) calc(.4 * var(--u)) 0 rgba(0,0,0,.12); animation: notaIn .35s ease; overflow-wrap: anywhere; }
 .zn-nota:nth-child(3n) { background: #B9F6CA; }
 .zn-nota:nth-child(3n+1) { background: #FFD3E0; }
@@ -417,6 +422,16 @@ body.participante:not(:has(.part-barra)) .part-pantalla { padding-top: 0; }
 .res-hoja { margin-bottom: 14px; }
 .res-hoja h4 { font-family: 'Baloo 2', sans-serif; margin-bottom: 6px; }
 .res-hoja .lienzo { border-radius: 12px; box-shadow: 0 2px 10px rgba(60,50,140,.12); }
+/* Resultados: todas las respuestas escritas, como tarjetas legibles */
+.res-todas { margin-top: 8px; }
+.res-todas summary { cursor: pointer; font-weight: 800; color: var(--primary, #7C6FF0); padding: 6px 0; }
+.res-notas { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 8px; }
+.res-nota { background: #FFF59D; border-radius: 10px; padding: 10px 12px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; box-shadow: 1px 2px 0 rgba(0,0,0,.1); }
+.res-nota:nth-child(3n) { background: #B9F6CA; }
+.res-nota:nth-child(3n+1) { background: #FFD3E0; }
+.res-nota small { display: block; margin-top: 6px; font-weight: 700; opacity: .7; }
+.res-nota.ok { outline: 3px solid #2FAE6C; } .res-nota.mal { outline: 3px solid #E14D72; }
+.res-acc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .res-sorteos { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .res-sorteos li { background: var(--primary-soft); border-radius: 10px; padding: 4px 10px; font-weight: 700; }
 .res-sorteos b { color: var(--primary); }

@@ -1,7 +1,7 @@
 // ============================================================
 // Memoria: voltea dos cartas; si forman pareja, sumas un punto y vuelves a jugar.
 // ============================================================
-import { $, $$, esc, barajar, sonar, hudJugadores, pantallaFinal, lado, figura, ladoTexto, mezclador, turnos, decir } from './util.js?v=202610242346';
+import { $, $$, esc, barajar, sonar, hudJugadores, pantallaFinal, lado, figura, ladoTexto, mezclador, turnos, decir } from './util.js?v=202612061958';
 
 export function iniciar(cont, { set, jugadores, opciones, alMenu, alRepetir, red = null }) {
   const T = turnos(red);

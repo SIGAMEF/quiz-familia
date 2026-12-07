@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=202610242346">
-<link rel="stylesheet" href="css/juegos.css?v=202610242346">
+<link rel="stylesheet" href="css/app.css?v=202612061958">
+<link rel="stylesheet" href="css/juegos.css?v=202612061958">
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
 </head>
@@ -16,10 +16,12 @@
 <header class="barra-juego">
   <button class="b-redondo" id="bVolver" aria-label="Volver">←</button>
   <span class="nombre-juego" id="nombreJuego"></span>
+  <button class="b-redondo b-ver" id="bVer" aria-label="Ver en celulares" title="📺 Ver en celulares: muestra un QR para que todos miren el juego en su celular" hidden>📺<span class="b-ver-n" id="bVerN" hidden></span></button>
+  <button class="b-redondo" id="bGrande" aria-label="Pantalla completa" title="Pantalla completa y juego en grande (F)">⛶</button>
   <button class="b-redondo" id="bSonido" aria-label="Silenciar">🔊</button>
 </header>
 <div id="barraTiempo" class="barra-tiempo" hidden></div>
 <main id="juego" class="zona-juego"></main>
-<script type="module" src="js/juegos/app.js?v=202610242346"></script>
+<script type="module" src="js/juegos/app.js?v=202612061958"></script>
 </body>
 </html>

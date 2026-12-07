@@ -2,8 +2,8 @@
 // Rompecabezas: toca una pieza y luego otra para cambiarlas de lugar.
 // Cada pieza que dejas en su sitio vale 1 punto. En una sala por turnos, si tu cambio deja piezas en su sitio sigues; si no, pasa el turno.
 // ============================================================
-import { $, $$, esc, barajar, sonar, fmtTiempo, pantallaFinal, mezclador, hudJugadores, turnos } from './util.js?v=202610242346';
-import { imagenPuzzle, fotoCuadrada } from './imagenes.js?v=202610242346';
+import { $, $$, esc, barajar, sonar, fmtTiempo, pantallaFinal, mezclador, hudJugadores, turnos } from './util.js?v=202612061958';
+import { imagenPuzzle, fotoCuadrada } from './imagenes.js?v=202612061958';
 
 let fotoGuardada = null;   // la foto elegida se mantiene mientras la página esté abierta
 

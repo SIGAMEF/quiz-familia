@@ -94,8 +94,9 @@ export function pintarZona(d, hoja, res) {
         <span class="zb-barra"><i style="width:${resp.length ? p : 0}%; background:${o.color}"></i></span><b class="zb-n">${v}</b></div>`;
     }).join('')}</div>`;
   } else if (hoja.tipo === 'pregunta') {
-    html = resp.length ? `<div class="zn">${resp.slice(-24).reverse().map((r, i) => `<div class="zn-nota" style="--r:${(i * 37 % 7) - 3}deg">${esc(r.valor?.texto)}<small>${esc(r.avatar || '')} ${esc(r.alias)}</small></div>`).join('')}</div>
-      ${resp.length > 24 ? `<div class="zona-mas">y ${resp.length - 24} respuestas más</div>` : ''}` : vacio('💬', 'Aquí aparecerán las respuestas como tarjetas');
+    // todas las respuestas (la más reciente primero); si no entran, se reparten en páginas (paginarNotas)
+    html = resp.length ? `<div class="zn">${[...resp].reverse().map((r, i) => `<div class="zn-nota" style="--r:${(i * 37 % 7) - 3}deg">${esc(r.valor?.texto)}<small>${esc(r.avatar || '')} ${esc(r.alias)}</small></div>`).join('')}</div>`
+      : vacio('💬', 'Aquí aparecerán las respuestas como tarjetas');
   } else if (hoja.tipo === 'lluvia') {
     const cuenta = new Map();
     for (const r of resp) {
@@ -127,6 +128,58 @@ export function pintarZona(d, hoja, res) {
   }
   const pie = res ? `<div class="zona-pie">💬 ${resp.length} ${resp.length === 1 ? 'respuesta' : 'respuestas'}${res.cerrado ? ' · 🔒 Respuestas cerradas' : ''}</div>` : '';
   d.innerHTML = `<div class="zona">${html}${pie}</div>`;
+  clearInterval(d._tPag);
+  if (hoja.tipo === 'pregunta' && resp.length) paginarNotas(d, hoja.id);
+}
+
+// ---------- Páginas de tarjetas ----------
+// Las tarjetas que no entran en el área se reparten en páginas: ◀ 1 / 3 ▶.
+// En la presentación pasan solas cada 8 s (se detiene 25 s si alguien toca las flechas).
+// La página elegida se recuerda por hoja, porque la zona se vuelve a dibujar con cada respuesta nueva.
+const PAGINAS = new Map();   // hoja.id → { pag, tocado }
+function paginarNotas(d, id, intento = 0) {
+  const zn = d.querySelector('.zn');
+  if (!zn) return;
+  // la zona se dibuja antes de entrar en la página: se mide en el siguiente cuadro
+  if (!zn.isConnected || !zn.clientHeight) { if (intento < 30) requestAnimationFrame(() => paginarNotas(d, id, intento + 1)); return; }
+  const notas = [...zn.children];
+  notas.forEach(n => { n.hidden = false; });
+  const H = zn.clientHeight;
+  // offsetTop no cambia con la escala del escenario ni con la rotación de cada tarjeta
+  const paginas = [];
+  let ini = null, cur = [];
+  for (const n of notas) {
+    const t = n.offsetTop, b = t + n.offsetHeight;
+    if (ini === null) ini = t;
+    if (b - ini > H + 1 && cur.length) { paginas.push(cur); cur = []; ini = t; }
+    cur.push(n);
+  }
+  if (cur.length) paginas.push(cur);
+  if (paginas.length < 2) return;
+
+  const st = PAGINAS.get(id) || { pag: 0, tocado: 0 };
+  PAGINAS.set(id, st);
+  const nav = document.createElement('div');
+  nav.className = 'zn-pags';
+  nav.innerHTML = `<button type="button" data-pag="-1" aria-label="Página anterior">◀</button><span></span><button type="button" data-pag="1" aria-label="Página siguiente">▶</button>`;
+  const mostrar = () => {
+    st.pag = (st.pag + paginas.length) % paginas.length;
+    paginas.forEach((p, k) => p.forEach(n => { n.hidden = k !== st.pag; }));
+    nav.querySelector('span').textContent = `Página ${st.pag + 1} de ${paginas.length}`;
+  };
+  nav.querySelectorAll('[data-pag]').forEach(b => {
+    b.onpointerdown = (e) => e.stopPropagation();
+    b.onclick = (e) => { e.stopPropagation(); st.pag += Number(b.dataset.pag); st.tocado = Date.now(); mostrar(); };
+  });
+  zn.after(nav);
+  mostrar();
+  // en el editor y en las miniaturas (lienzo estático) no pasan solas
+  if (d.closest('.estatico')) return;
+  d._tPag = setInterval(() => {
+    if (!d.isConnected) return clearInterval(d._tPag);
+    if (Date.now() - st.tocado < 25000) return;
+    st.pag++; mostrar();
+  }, 8000);
 }
 const vacio = (ico, txt) => `<div class="zona-vacia"><span>${ico}</span>${esc(txt)}</div>`;
 const urlImagen = (u) => typeof u === 'string' && /^https:\/\/[^\s"'()<>\\]+$/.test(u);

@@ -3,7 +3,7 @@
 // ============================================================
 import { $, $$, esc, htmlMenuMas, toast, confirmar, pedirDatos, mensajeError, fmtFecha, coincide, abrirModal, urlBase, copiar, mostrarQRGrande } from '../comun.js';
 import { pintarHoja } from './lienzo.js';
-import { esPregunta, TIPOS_PREGUNTA, textoEnunciado, textoRespuesta } from './preguntas.js';
+import { esPregunta, TIPOS_PREGUNTA, textoEnunciado, textoRespuesta, tieneCorrecta, esCorrecta } from './preguntas.js';
 import { borrarFotos } from './vivo-profe.js';
 
 // panel: 'profesor' o 'admin' (para volver al panel correcto desde el editor)
@@ -228,7 +228,9 @@ async function verResultados(p, rpc, alCambiar) {
         : h.tipo === 'agrupar'
         ? { participantes: parts, grupos: s.grupos.filter(g => g.hoja_id === h.id), profe: false }
         : { revelar: true, respuestas: s.respuestas.filter(r => r.hoja_id === h.id).map(r => { const g = porGrupo ? grupo(r.grupo_id) : null; return { alias: g ? g.nombre : r.alias, avatar: g ? g.emoji : r.avatar, valor: r.valor }; }) };
-      pintarHoja($(`[data-res="${h.id}"]`, cuerpo), h, { modo: 'miniatura', res });
+      const caja = $(`[data-res="${h.id}"]`, cuerpo);
+      pintarHoja(caja, h, { modo: 'miniatura', res });
+      if (esPregunta(h.tipo) && res.respuestas.length) caja.appendChild(todasLasRespuestas(h, res.respuestas));
     }
     const fin = $('[data-finalizar]', cuerpo);
     if (fin) fin.onclick = async () => {
@@ -247,4 +249,21 @@ async function verResultados(p, rpc, alCambiar) {
   };
   $('[data-sesion]', m.el).onchange = pintar;
   pintar();
+}
+
+// Resultados: todas las respuestas escritas de una pregunta (la vista de la hoja solo muestra las que entran)
+function todasLasRespuestas(h, respuestas) {
+  const calif = tieneCorrecta(h);
+  const det = document.createElement('details');
+  det.className = 'res-todas';
+  det.open = h.tipo === 'pregunta' || h.tipo === 'lluvia';
+  det.innerHTML = `<summary>📋 Ver las ${respuestas.length} ${respuestas.length === 1 ? 'respuesta escrita' : 'respuestas escritas'}</summary>
+    <div class="res-notas">${respuestas.map(r => {
+      const ok = calif ? esCorrecta(h, r.valor) : null;
+      return `<div class="res-nota ${ok === true ? 'ok' : ok === false ? 'mal' : ''}">${ok === true ? '✅ ' : ok === false ? '❌ ' : ''}${esc(textoRespuesta(h, r.valor) || '(vacío)')}<small>${esc(r.avatar || '')} ${esc(r.alias || '')}</small></div>`;
+    }).join('')}</div>
+    <div class="res-acc"><button class="btn btn-sm btn-outline" data-copiar-resp>📋 Copiar todas</button></div>`;
+  det.querySelector('[data-copiar-resp]').onclick = () =>
+    copiar(`${textoEnunciado(h)}\n\n` + respuestas.map(r => `- ${textoRespuesta(h, r.valor)} (${r.alias || ''})`).join('\n'));
+  return det;
 }
