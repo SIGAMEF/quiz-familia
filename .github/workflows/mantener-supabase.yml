@@ -1,11 +1,12 @@
 name: Mantener Supabase activo
 
 # El plan gratuito de Supabase pausa el proyecto tras 7 días sin uso.
-# Este workflow hace una consulta ligera cada 3 días para mantenerlo activo.
+# Este workflow hace una consulta ligera TODOS los días (GitHub a veces atrasa o salta corridas).
+# Respaldo: el Worker "mis-proyectos" de Cloudflare (cuenta gsigamef) hace el mismo ping a diario.
 
 on:
   schedule:
-    - cron: "17 13 */3 * *"
+    - cron: "17 13 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Llamar a biblioteca_libre
+      - name: Consultar la base (biblioteca_libre)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -25,14 +26,13 @@ jobs:
             echo "::error::Faltan los secrets SUPABASE_URL y/o SUPABASE_ANON_KEY en Settings → Secrets and variables → Actions."
             exit 1
           fi
-
-          if ! curl -sf -X POST "$SUPABASE_URL/rest/v1/rpc/biblioteca_libre" \
-            -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
-            -H "Content-Type: application/json" \
-            -d '{}' -o /dev/null; then
-            echo "::error::Supabase no respondió correctamente. Revisa que los secrets sean correctos y que el proyecto no esté pausado."
-            exit 1
-          fi
-
-          echo "Supabase respondió correctamente."
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o resp.txt -w "%{http_code}" --max-time 30 -X POST "$SUPABASE_URL/rest/v1/rpc/biblioteca_libre" \
+              -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+              -H "Content-Type: application/json" -d '{}' || echo 000)
+            if [ "$code" = "200" ]; then echo "Supabase respondió bien (intento $i)."; exit 0; fi
+            echo "Intento $i: HTTP $code — $(head -c 200 resp.txt)"
+            sleep 30
+          done
+          echo "::error::Supabase no respondió (HTTP $code). Si dice 'paused' o 540, entra a supabase.com y pulsa 'Restore project'."
+          exit 1
